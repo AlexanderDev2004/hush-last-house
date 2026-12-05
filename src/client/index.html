@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#090c0a" />
+    <meta name="description" content="HUSH: The Last House — an original top-down multiplayer psychological horror hide-and-seek game." />
+    <title>HUSH — The Last House</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game" aria-label="The Last House, viewed from above"></canvas>
+      <div class="grain" aria-hidden="true"></div>
+      <div class="vignette" aria-hidden="true"></div>
+
+      <div id="hud" class="hud is-hidden" aria-live="polite">
+        <header class="hud-top">
+          <div class="phase-block">
+            <span id="hud-phase">PREPARATION</span>
+            <strong id="hud-timer">1:15</strong>
+          </div>
+          <div id="hud-role" class="role-chip">SURVIVOR</div>
+          <div class="hud-actions">
+            <span id="hud-remaining" class="remaining">5 hiding</span>
+            <button id="btn-map" class="icon-btn" title="Show the floor plan (M)">Map</button>
+            <button id="btn-pause" class="icon-btn" title="Pause (Esc)">Pause</button>
+          </div>
+        </header>
+
+        <div id="hud-hint" class="hint"></div>
+        <div id="hud-room" class="room-tag"></div>
+        <div id="hud-soundlog" class="soundlog"></div>
+        <div id="trust-meter" class="trust-meter is-hidden">
+          <span>LISTENING TO THE HOUSE</span>
+          <div class="trust-track"><i></i></div>
+        </div>
+
+        <div id="hud-bottom" class="hud-bottom">
+          <div id="vitals" class="vitals">
+            <div id="vital-breath" class="vital">
+              <label>BREATH</label>
+              <div class="track"><i></i></div>
+            </div>
+            <div id="vital-nerve" class="vital">
+              <label>NERVE</label>
+              <div class="track"><i></i></div>
+            </div>
+            <div id="vital-stamina" class="vital">
+              <label>STAMINA</label>
+              <div class="track"><i></i></div>
+            </div>
+          </div>
+          <div id="controls-hint" class="controls-hint"></div>
+        </div>
+
+        <div id="hide-ui" class="hide-ui is-hidden">
+          <div class="hide-letterbox top"></div>
+          <div class="hide-letterbox bottom"></div>
+          <div class="hide-meta">
+            <p class="hide-kicker">YOU ARE HIDING</p>
+            <h2 id="hide-spot">Master Wardrobe</h2>
+            <p id="hide-sense"></p>
+            <div class="hide-vitals">
+              <div class="hide-vital"><span>BREATH</span><div class="track"><i id="hide-breath"></i></div></div>
+              <div class="hide-vital"><span>NERVE</span><div class="track"><i id="hide-nerve"></i></div></div>
+            </div>
+            <p id="hide-prompt" class="hide-prompt"><kbd>SPACE</kbd> hold your breath</p>
+            <div id="hide-recovery" class="hide-recovery is-hidden">
+              <p><b>LET YOUR LUNGS REFILL</b></p>
+              <p><span id="hide-recovery-copy">Release <kbd>SPACE</kbd> to breathe.</span> <span id="hide-recovery-left">3.5s</span></p>
+              <div class="recovery-track"><i id="hide-recovery-fill"></i></div>
+            </div>
+            <button id="hide-action" class="hide-action is-hidden" type="button">
+              <span class="hide-action-key">F</span>
+              <span class="hide-action-copy">
+                <strong id="hide-action-label">Knock the panel</strong>
+                <small id="hide-action-note">ONE USE · 20 BREATH</small>
+              </span>
+            </button>
+            <div id="hide-search" class="hide-search is-hidden">
+              <p><b id="hide-search-title">HE IS SEARCHING</b></p>
+              <p id="hide-search-copy">Hold your breath. Do not let go.</p>
+              <div class="search-track"><i id="hide-search-fill"></i></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="intro-card" class="intro-card is-hidden">
+          <p class="eyebrow">THE KILLER</p>
+          <h2 id="intro-entry">You slip in through the patio door.</h2>
+          <p>Find them before dawn. The house will not help you.</p>
+        </div>
+
+        <div id="spectator" class="spectator is-hidden">
+          <p class="eyebrow">YOU WERE FOUND</p>
+          <h2>The house keeps what it takes.</h2>
+          <p id="spectator-detail"></p>
+        </div>
+
+        <div id="map-wrap" class="map-wrap is-hidden">
+          <canvas id="minimap" width="520" height="340" aria-label="Floor plan"></canvas>
+          <p>FLOOR PLAN · <kbd>M</kbd> to close</p>
+        </div>
+      </div>
+
+      <section id="screen-menu" class="screen screen-menu">
+        <div class="menu-inner">
+          <div class="menu-copy">
+            <p class="eyebrow">A MULTIPLAYER GAME OF HIDE &amp; SEEK</p>
+            <h1 class="logo">HUSH<span>THE LAST HOUSE</span></h1>
+            <p class="lede">One killer. Five places to breathe.<br />The house decides what you hear.</p>
+
+            <label class="field name-field">
+              <span>YOUR NAME</span>
+              <input id="name-input" maxlength="20" autocomplete="nickname" placeholder="Guest" />
+            </label>
+
+            <div class="menu-actions">
+              <button id="btn-solo" class="btn primary">
+                <strong>Enter Alone</strong>
+                <span>Practice with a house full of bots</span>
+              </button>
+              <div class="menu-row">
+                <button id="btn-create" class="btn">Create a House</button>
+                <button id="btn-join" class="btn">Join with a Code</button>
+              </div>
+            </div>
+
+            <div class="menu-foot">
+              <button id="btn-how" class="text-btn">How to Play</button>
+              <span>·</span>
+              <button id="btn-settings" class="text-btn">Settings</button>
+              <span>·</span>
+              <span>Best with headphones</span>
+            </div>
+          </div>
+
+          <aside class="menu-aside">
+            <div class="aside-line"></div>
+            <p class="aside-quote">“The most frightening thing is not always what you see. Sometimes it is what you hear, what you imagine, and what you cannot see.”</p>
+            <div class="aside-rules">
+              <div><span>01</span><p>Survivors choose a hiding place, then lose the map.</p></div>
+              <div><span>02</span><p>The killer sees sounds, not people.</p></div>
+              <div><span>03</span><p>Hold your breath when he searches. Let go too soon, and he will know.</p></div>
+            </div>
+            <p class="aside-note">Original art, audio and level design. Inspired by an architectural floor plan.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section id="screen-practice" class="screen screen-practice is-hidden">
+        <div class="panel practice-panel">
+          <button class="close-x" data-close="screen-practice" aria-label="Close">×</button>
+          <p class="eyebrow">PRACTICE</p>
+          <h2>How do you want to walk into the house?</h2>
+          <p class="panel-lede">Four bots will fill the other roles. The rules are the same. The silence is not.</p>
+          <label class="map-picker practice-map-picker">
+            <span>THE PLACE</span>
+            <select id="practice-map" aria-label="Practice location"></select>
+          </label>
+          <div class="practice-grid">
+            <button id="practice-survivor" class="role-card">
+              <span class="role-glyph">◐</span>
+              <h3>The Survivor</h3>
+              <p>Explore. Choose a place to hide. Then survive without seeing the house again.</p>
+              <small>Hold your breath · Read the sounds</small>
+            </button>
+            <button id="practice-killer" class="role-card killer">
+              <span class="role-glyph">✦</span>
+              <h3>The Killer</h3>
+              <p>Enter unannounced. Listen. Check. Search. Find every breath before the hunt ends.</p>
+              <small>Sprint · Listen · Check · Search · Thorough</small>
+            </button>
+          </div>
+          <div class="practice-actions">
+            <button id="practice-begin-survivor" class="btn primary">Begin as Survivor</button>
+            <button id="practice-begin-killer" class="btn danger">Begin as Killer</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="screen-lobby" class="screen screen-lobby is-hidden">
+        <div class="lobby-inner">
+          <header class="lobby-head">
+            <div>
+              <p class="eyebrow">THE HOUSE IS OPEN</p>
+              <h2>Waiting for the others.</h2>
+            </div>
+            <div class="code-block">
+              <span>HOUSE CODE</span>
+              <button id="room-code" class="code" title="Copy code">----</button>
+              <p id="copy-status">Click to copy</p>
+            </div>
+          </header>
+
+          <div class="lobby-grid">
+            <div class="lobby-players-wrap">
+              <div class="section-head"><h3>WHO IS INSIDE</h3><span id="lobby-count">1 / 6</span></div>
+              <div id="lobby-players" class="lobby-players"></div>
+              <div class="lobby-controls">
+                <button id="btn-add-bot" class="btn small">Add Bot</button>
+                <button id="btn-remove-bot" class="btn small">Remove Bot</button>
+                <button id="btn-lobby-leave" class="text-btn">Leave House</button>
+              </div>
+              <p class="lobby-note">The Killer is chosen at random when the match begins.</p>
+            </div>
+
+            <div class="lobby-side">
+              <div class="map-panel">
+                <div class="section-head"><h3>THE PLACE</h3><span id="lobby-map-size">SMALL</span></div>
+                <label class="map-picker">
+                  <span>LOCATION</span>
+                  <select id="lobby-map" aria-label="Match location"></select>
+                </label>
+                <h4 id="lobby-map-name">The Last House</h4>
+                <p id="lobby-map-blurb" class="map-blurb"></p>
+                <p id="lobby-map-time" class="map-time"></p>
+              </div>
+              <div class="section-head"><h3>YOUR BODY</h3><span>Cosmetic</span></div>
+              <div class="character-preview">
+                <canvas id="preview" width="300" height="300"></canvas>
+                <div class="preview-name" id="preview-name">Guest</div>
+              </div>
+              <div class="palettes" id="palettes"></div>
+              <div class="accessories" id="accessories">
+                <button data-accessory="none" class="chip active">None</button>
+                <button data-accessory="scarf" class="chip">Scarf</button>
+                <button data-accessory="hat" class="chip">Hat</button>
+                <button data-accessory="glasses" class="chip">Glasses</button>
+                <button data-accessory="beanie" class="chip">Beanie</button>
+                <button data-accessory="mask" class="chip">Mask</button>
+                <button data-accessory="headphones" class="chip">Headphones</button>
+                <button data-accessory="earrings" class="chip">Earrings</button>
+              </div>
+              <div class="lobby-actions">
+                <button id="btn-lobby-ready" class="btn">Not Ready</button>
+                <button id="btn-start" class="btn primary" disabled>Begin the Match</button>
+              </div>
+              <p id="lobby-status" class="lobby-status">Waiting for the host.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="screen-results" class="screen screen-results is-hidden">
+        <div class="results-inner">
+          <p id="results-kicker" class="eyebrow">THE HOUSE FALLS QUIET</p>
+          <h2 id="results-title">Dawn.</h2>
+          <p id="results-reason" class="results-reason"></p>
+          <div class="results-grid">
+            <div class="results-main">
+              <div class="section-head"><h3>THE NIGHT, ACCOUNTED FOR</h3><span id="results-duration"></span></div>
+              <div id="results-survivors" class="results-survivors"></div>
+            </div>
+            <aside class="results-side">
+              <div class="killer-card">
+                <p class="eyebrow">THE KILLER</p>
+                <h3 id="results-killer">—</h3>
+                <dl>
+                  <div><dt>Found</dt><dd id="results-found">0</dd></div>
+                  <div><dt>Searches</dt><dd id="results-searches">0</dd></div>
+                  <div><dt>Disturbances</dt><dd id="results-disturbances">0</dd></div>
+                </dl>
+              </div>
+              <div id="results-mvp" class="mvp"></div>
+            </aside>
+          </div>
+          <div class="results-actions">
+            <button id="btn-rematch" class="btn primary">Play Again</button>
+            <button id="btn-results-lobby" class="btn">Return to Lobby</button>
+            <button id="btn-results-leave" class="text-btn">Leave House</button>
+            <p id="results-wait">Waiting for the host.</p>
+          </div>
+        </div>
+      </section>
+
+      <div id="modal-join" class="modal is-hidden" role="dialog" aria-modal="true">
+        <div class="panel modal-panel">
+          <button class="close-x" data-close="modal-join" aria-label="Close">×</button>
+          <p class="eyebrow">JOIN A HOUSE</p>
+          <h2>Four letters. One door.</h2>
+          <label class="field">
+            <span>HOUSE CODE</span>
+            <input id="code-input" maxlength="4" autocomplete="off" spellcheck="false" placeholder="HUSH" />
+          </label>
+          <button id="btn-join-confirm" class="btn primary">Enter the House</button>
+          <p id="join-error" class="form-error"></p>
+        </div>
+      </div>
+
+      <div id="modal-how" class="modal is-hidden" role="dialog" aria-modal="true">
+        <div class="panel modal-panel wide">
+          <button class="close-x" data-close="modal-how" aria-label="Close">×</button>
+          <p class="eyebrow">HOW TO PLAY</p>
+          <h2>The house has rules.</h2>
+          <div class="how-grid">
+            <div>
+              <h3>Preparation</h3>
+              <p>Survivors explore, open doors, inspect furniture and find a hiding place. Press <kbd>E</kbd> to hide and <kbd>R</kbd> to lock yourself in. When the timer ends, every survivor is hidden whether they are ready or not.</p>
+            </div>
+            <div>
+              <h3>After you hide</h3>
+              <p>Your view is limited to a crack of light. Follow sounds and shadows. Hold <kbd>SPACE</kbd> to hold your breath. Each hiding place also gives you one decoy: press <kbd>F</kbd> to make a nearby room knock, rattle, or start — it costs breath and may pull the killer away. If the killer searches your hiding place, keep holding until he stops. A thorough search tests your breath halfway through, so start holding early. After he stops, release Space to refill faster during the 3.5-second recovery window. Let go too soon, or run out of breath, and you will gasp.</p>
+            </div>
+            <div>
+              <h3>The Killer</h3>
+              <p>You enter through an unpredictable door or window. Search furniture with <kbd>E</kbd>, or press <kbd>F</kbd> for a quick check: it can expose a breath but never eliminates, and each spot can only be checked once. Press <kbd>R</kbd> for a slower thorough search: it tests the survivor's breath halfway through, then again at the end. Hold <kbd>Q</kbd> to listen: footsteps, breathing, and the house's distractions appear as sound cues, never as exact positions. <kbd>SHIFT</kbd> sprints.</p>
+            </div>
+            <div>
+              <h3>Nerve</h3>
+              <p>Nerve falls when the killer is close. At zero you make an involuntary noise. Holding your breath protects your nerve but drains your breath. Hiding best, timing search, and knowing when to breathe are the whole game.</p>
+            </div>
+          </div>
+          <div class="how-foot">
+            <p><kbd>WASD</kbd> move <kbd>SHIFT</kbd> sprint <kbd>E</kbd> act <kbd>R</kbd> ready / thorough <kbd>SPACE</kbd> hold breath <kbd>F</kbd> decoy / check <kbd>Q</kbd> listen <kbd>M</kbd> map</p>
+            <p>There is no voice chat. That is intentional.</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="modal-settings" class="modal is-hidden" role="dialog" aria-modal="true">
+        <div class="panel modal-panel">
+          <button class="close-x" data-close="modal-settings" aria-label="Close">×</button>
+          <p class="eyebrow">SETTINGS</p>
+          <h2>Make the house yours.</h2>
+          <label class="range-line"><span>Master volume</span><input id="set-master" type="range" min="0" max="100" value="80" /></label>
+          <label class="range-line"><span>Ambience</span><input id="set-ambience" type="range" min="0" max="100" value="75" /></label>
+          <label class="range-line"><span>Sound effects</span><input id="set-effects" type="range" min="0" max="100" value="90" /></label>
+          <label class="toggle-line"><input id="set-shake" type="checkbox" checked /><span class="switch"></span><span>Screen shake</span></label>
+          <label class="toggle-line"><input id="set-captions" type="checkbox" checked /><span class="switch"></span><span>Sound captions</span></label>
+          <label class="toggle-line"><input id="set-grain" type="checkbox" checked /><span class="switch"></span><span>Film grain</span></label>
+          <p class="settings-note">Audio is generated live in the browser. No two houses sound exactly the same.</p>
+          <div class="sound-check">
+            <div class="section-head"><h3>SOUND CHECK</h3><span>Headphones recommended</span></div>
+            <div class="sound-check-grid">
+              <button type="button" class="chip" data-test-sound="glass">Break glass</button>
+              <button type="button" class="chip" data-test-sound="footstep">Footsteps</button>
+              <button type="button" class="chip" data-test-sound="window_rattle">Window rattle</button>
+              <button type="button" class="chip" data-test-sound="door_slam">Door slam</button>
+              <button type="button" class="chip" data-test-sound="wind">Wind</button>
+              <button type="button" class="chip" data-test-sound="board_creak">Floor creak</button>
+              <button type="button" class="chip" data-test-sound="distant_door">Distant door</button>
+              <button type="button" class="chip" data-test-sound="recovery">Recovery breath</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="modal-pause" class="modal is-hidden" role="dialog" aria-modal="true">
+        <div class="panel modal-panel">
+          <p class="eyebrow">THE HOUSE WAITS</p>
+          <h2>Paused.</h2>
+          <p class="panel-lede">The house does not stop for you. This menu only pauses your hands.</p>
+          <div class="pause-actions">
+            <button id="btn-resume" class="btn primary">Return</button>
+            <button id="btn-pause-how" class="btn">How to Play</button>
+            <button id="btn-pause-settings" class="btn">Settings</button>
+            <button id="btn-pause-leave" class="text-btn">Leave House</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="toasts" class="toasts" aria-live="polite"></div>
+
+      <div id="loading" class="loading">
+        <div class="loading-mark">HUSH</div>
+        <p>Preparing the house…</p>
+      </div>
+    </div>
+    <script type="module" src="/main.ts"></script>
+  </body>
+</html>
