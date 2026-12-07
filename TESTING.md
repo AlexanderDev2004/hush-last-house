@@ -331,6 +331,24 @@ Run against the production server on port 4323 at 1440×900:
   `119-shader-prep-raw-barely.png`. The opt-in default, Settings toggle, and
   enabled-menu captures are `.amp/in/artifacts/120-*` through `122-*`.
 
+### CI/CD and build-version check
+
+- `bun run version:print` returned `v1.9.0+3617171` at the local HEAD. Running
+  the script with a synthetic `GITHUB_SHA` returned `v1.9.0+abcdef0`, confirming
+  the Actions path uses the workflow commit.
+- The production bundle contained the same value, and the browser rendered it as
+  `v1.9.0+3617171` in the menu, inside the game HUD, and at 390×844. The HUD
+  stamp did not overlap the Pause control.
+- The release bundle was reproduced locally with the workflow's `tar` command:
+  it contained `dist/client`, `src`, `scripts`, `public`, `package.json`,
+  `bun.lock`, and `README.md`.
+- `.github/workflows/ci-cd.yml` parsed as valid YAML with `verify` and `deliver`
+  jobs. The workflow has not run from this local checkout; it will run after the
+  commit is pushed. There is no hosting target, so the delivery job publishes a
+  versioned artifact instead of pretending to deploy.
+- Build-version captures are `.amp/in/artifacts/123-version-menu.png` through
+  `125-version-mobile.png`.
+
 ## Performance and soak checks
 
 Not yet completed:

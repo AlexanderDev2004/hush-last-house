@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-07
 
-**State:** Multi-map first playable with hiding decoys, killer checks, search variants, breath recovery, an in-game GitHub report form, and a WebGL2/GLSL post-process pass; local checks passing; the GLSL changes are not yet committed
+**State:** Multi-map first playable with hiding decoys, killer checks, search variants, breath recovery, an in-game GitHub report form, an opt-in WebGL2/GLSL post-process pass, CI/CD, and a commit-stamped version; local checks passing
 
 **Maps:** The Last House (27 rooms, 32 spots, 11 entrances), Briarwood School
 (23 rooms, 45 spots, 10 entrances), Meridian Offices (13/25/9), Halcyon Retail
@@ -68,6 +68,10 @@ hide and search budgets (75–105s preparation, 210–300s hunt)
   and animated grain. It is off by default, capped at CSS resolution on high-DPI
   displays, and enabled with **Atmospheric shader**; WebGL2-less browsers fall
   back to the CSS grain layer.
+- GitHub Actions CI runs typecheck, tests, and the production build. On `master`,
+  a delivery job packages a versioned `hush-v*.tar.gz` bundle and checksum.
+- The package version plus short commit SHA is injected at build time and shown
+  in the top-right corner across the menu and game HUD.
 - Reconnect with a token, including same-tab reload resume, host restoration,
   lobby seat retention, and stale-socket protection.
 - Responsive menu, lobby, HUD, pause, settings, how-to, results, and spectator
@@ -156,6 +160,14 @@ hide and search budgets (75–105s preparation, 210–300s hunt)
   errors. The opt-in pass is tuned to a barely visible atmospheric grade; menu
   and practice comparison captures are in `.amp/in/artifacts/116-*` through
   `119-*`, with the default/Settings states in `120-*` through `122-*`.
+- `bun run version:print` returned `v1.9.0+3617171`; a synthetic `GITHUB_SHA`
+  produced the expected commit-derived value. The production bundle contained
+  that version, and browser checks found it in the menu, game HUD, and 390×844
+  layout without overlapping the Pause control. Captures `123-*` through
+  `125-*`.
+- `.github/workflows/ci-cd.yml` parsed with `verify` and `deliver` jobs. The
+  workflow has not run locally; it needs a push to execute on GitHub. The local
+  release tarball command produced the expected versioned bundle contents.
 - A lobby reload restored the same player id, code, and host seat. An
   intentional leave cleared the resume token, and a subsequent reload stayed on
   the menu. A practice survivor reload during preparation restored the same
@@ -185,6 +197,9 @@ hide and search budgets (75–105s preparation, 210–300s hunt)
 - The report form needs `gh` 2.99+ and `GH_TOKEN`/`GITHUB_TOKEN` (or an
   authenticated CLI session) on the server. Without it, the form reports a
   configuration error instead of creating an issue.
+- The CI/CD delivery job stops at a versioned artifact because the repository
+  has no hosting target or deployment credentials. A static host cannot run the
+  WebSocket server.
 - The server must be deployed behind TLS for a public `wss://` deployment; TLS is
   not terminated inside the Node process.
 
@@ -197,6 +212,7 @@ hide and search budgets (75–105s preparation, 210–300s hunt)
    check for clipping when events overlap.
 3. Profile the renderer and the GLSL post-process at 1080p/DPR 2 and cap DPR or
    particles if needed, especially on the school and hotel maps.
-4. Add a CI workflow for typecheck, tests, and build.
+4. Choose a hosting target and add its deployment step to the CI/CD workflow;
+   the current delivery job stops at a versioned artifact.
 5. Playtest the new map clocks with real groups; tune per-location preparation
    and hunt lengths before adding more locations or roles.

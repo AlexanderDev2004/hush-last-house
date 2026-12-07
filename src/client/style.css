@@ -74,6 +74,31 @@ button:focus-visible, input:focus-visible {
   pointer-events: none;
 }
 
+#build-version {
+  position: absolute;
+  top: 12px;
+  right: 18px;
+  z-index: 25;
+  pointer-events: none;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow: 0 1px 4px #000;
+}
+
+#hud:not(.is-hidden) ~ #build-version {
+  top: 58px;
+  right: 26px;
+}
+
+@media (max-width: 720px) {
+  #build-version { top: 10px; right: 12px; }
+  #hud:not(.is-hidden) ~ #build-version { top: 52px; right: 14px; }
+}
+
 .grain {
   position: absolute;
   inset: -20%;

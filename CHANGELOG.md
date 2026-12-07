@@ -3,6 +3,20 @@
 All notable changes to HUSH are recorded here. This project is a local first
 playable unless a commit and remote are explicitly provided.
 
+## [1.9.0] — 2026-12-07
+
+### Added
+
+- GitHub Actions CI/CD. Pushes and pull requests run typecheck, tests, and the
+  production build; `master` also produces a versioned `hush-v*.tar.gz` release
+  bundle with a SHA-256 checksum.
+- Build version derived from the package version and short commit SHA, shown in
+  the top-right corner across the menu and game HUD. Local builds use Git;
+  Actions use `GITHUB_SHA`.
+- `bun run version:print` for inspecting the generated version.
+- The delivery workflow stops at a deployable bundle because no hosting target
+  is configured yet.
+
 ## [1.8.0] — 2026-12-07
 
 ### Added

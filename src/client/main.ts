@@ -18,6 +18,12 @@ const postCanvas = document.getElementById("post") as HTMLCanvasElement;
 const renderer = new Renderer(canvas, postCanvas);
 const audio = new AudioEngine();
 const input = new InputManager();
+const buildVersion = typeof __APP_VERSION__ === "string" ? __APP_VERSION__ : "dev";
+const versionEl = document.getElementById("build-version");
+if (versionEl) {
+  versionEl.textContent = buildVersion;
+  versionEl.title = `HUSH ${buildVersion}`;
+}
 
 interface AppState {
   room: RoomView | null;

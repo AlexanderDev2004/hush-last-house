@@ -53,6 +53,21 @@ screens, map, modals, and input remain DOM-driven and independent of the shader.
   the shader is active. With the shader off or unavailable, the CSS grain layer
   remains the visual fallback.
 
+## Build version and delivery
+
+`scripts/version.ts` derives the displayed version from the package version plus
+the short commit SHA. GitHub Actions supplies `GITHUB_SHA`; local builds use
+`git rev-parse --short=7 HEAD`, with `dev` as the no-repository fallback. Vite
+defines `__APP_VERSION__` at build time, and the top-right `#build-version` stamp
+reads it in the client.
+
+`.github/workflows/ci-cd.yml` runs typecheck, tests, and the production build on
+pushes and pull requests. On `master`, its delivery job builds the same commit
+and uploads `hush-v<package>+<sha>.tar.gz` plus a SHA-256 file as a workflow
+artifact. The repository has no hosting target, so the workflow stops at a
+deployable bundle rather than claiming a deployment. The server must run as a
+Node/WebSocket process; a static host alone cannot run multiplayer.
+
 ## Report intake
 
 The Report a Bug form posts JSON to `/api/report`, on both the Vite middleware

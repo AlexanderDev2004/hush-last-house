@@ -52,6 +52,25 @@ GitHub has no public REST endpoint for issue attachments, so the server uses
 `gh issue create --attach`. Credentials stay on the server; the browser never
 receives a token. Reports are rate-limited to one per IP every 20 seconds.
 
+## CI/CD and version
+
+GitHub Actions runs typecheck, tests, and the production build for every push
+and pull request. On `master`, the delivery job also produces a versioned
+`hush-v*.tar.gz` bundle and its SHA-256 file as a workflow artifact. The bundle
+contains the built client, source, scripts, and dependencies manifest; it is
+ready for a host, but the repository does not assume a hosting provider.
+
+The build version is derived from the package version and the short commit
+SHA, using `GITHUB_SHA` in Actions and local Git otherwise. It is injected into
+the client build and shown in the top-right corner. Print it with:
+
+```bash
+bun run version:print
+```
+
+The game still requires its Node/WebSocket server in production; it is not a
+static-only deployment.
+
 ## The game
 
 - **Preparation (75–105s):** survivors explore the location, open doors, use
@@ -134,6 +153,8 @@ what you cannot see.
   effects, including the private recovery breath.
 - Canvas 2D locations, dynamic flashlight/room lighting, rain, dust, lightning,
   character animation, hiding-view slits, minimaps, and responsive HUD.
+- A top-right build stamp derived from the package version and commit SHA, with
+  GitHub Actions CI plus a versioned delivery artifact on `master`.
 - An opt-in WebGL2 GLSL post-process pass over the finished Canvas frame:
   wet-lens rain distortion, cold edge aberration, lightning bloom, and fine
   animated grain. It is capped at CSS resolution on high-DPI displays and is
@@ -182,6 +203,7 @@ bun run build      # static client in dist/client
 bun run start      # production server on :4321
 bun run test       # Vitest suite
 bun run typecheck  # tsc --noEmit
+bun run version:print  # v<package>+<short commit SHA>
 ```
 
 ## Honest limitations
