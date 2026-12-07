@@ -1,8 +1,8 @@
 # PROJECT STATUS
 
-**Last updated:** 2026-12-06
+**Last updated:** 2026-12-07
 
-**State:** Multi-map first playable with hiding decoys, killer checks, search variants, breath recovery, and an in-game GitHub report form; local checks passing; the report changes are not yet committed
+**State:** Multi-map first playable with hiding decoys, killer checks, search variants, breath recovery, an in-game GitHub report form, and a WebGL2/GLSL post-process pass; local checks passing; the GLSL changes are not yet committed
 
 **Maps:** The Last House (27 rooms, 32 spots, 11 entrances), Briarwood School
 (23 rooms, 45 spots, 10 entrances), Meridian Offices (13/25/9), Halcyon Retail
@@ -63,6 +63,11 @@ hide and search budgets (75–105s preparation, 210–300s hunt)
 - Procedural Canvas art, lighting, rain, dust, lightning, hiding slits, minimap,
   and procedural WebAudio with continuous wind, distant doors, floor creaks, and
   a Settings sound-check panel including the private recovery breath.
+- Opt-in WebGL2/GLSL post-processing over the finished Canvas frame: wet-glass
+  rain refraction, a restrained cold grade, edge aberration, lightning bloom,
+  and animated grain. It is off by default, capped at CSS resolution on high-DPI
+  displays, and enabled with **Atmospheric shader**; WebGL2-less browsers fall
+  back to the CSS grain layer.
 - Reconnect with a token, including same-tab reload resume, host restoration,
   lobby seat retention, and stale-socket protection.
 - Responsive menu, lobby, HUD, pause, settings, how-to, results, and spectator
@@ -141,6 +146,16 @@ hide and search budgets (75–105s preparation, 210–300s hunt)
   endpoint run against a stub CLI that recorded the issue-create arguments,
   temporary body, and attachment. The UI showed only the success confirmation;
   no layout overflow or page errors were observed.
+- Browser verified the WebGL2 GLSL post-process at 1440×900: a fresh session
+  started with the shader off, `#post` hidden, and CSS grain visible; enabling
+  **Atmospheric shader** started the live context with `gl.getError() === 0`.
+  Film grain toggled the shader uniform, and turning the shader back off restored
+  the CSS fallback. At device scale factor 2 the game canvas stayed 2880×1800
+  while `#post` capped at 1440×900. Chrome with WebGL disabled hid `#post`,
+  reported the shader inactive, and restored the CSS grain fallback with no page
+  errors. The opt-in pass is tuned to a barely visible atmospheric grade; menu
+  and practice comparison captures are in `.amp/in/artifacts/116-*` through
+  `119-*`, with the default/Settings states in `120-*` through `122-*`.
 - A lobby reload restored the same player id, code, and host seat. An
   intentional leave cleared the resume token, and a subsequent reload stayed on
   the menu. A practice survivor reload during preparation restored the same
@@ -180,8 +195,8 @@ hide and search budgets (75–105s preparation, 210–300s hunt)
    the social experience is not.
 2. Do a headphone mix pass for ambience, muffle, heartbeat, and thunder, and
    check for clipping when events overlap.
-3. Profile the renderer at 1080p/DPR 2 and cap DPR or particles if needed,
-   especially on the school and hotel maps.
+3. Profile the renderer and the GLSL post-process at 1080p/DPR 2 and cap DPR or
+   particles if needed, especially on the school and hotel maps.
 4. Add a CI workflow for typecheck, tests, and build.
 5. Playtest the new map clocks with real groups; tune per-location preparation
    and hunt lengths before adding more locations or roles.

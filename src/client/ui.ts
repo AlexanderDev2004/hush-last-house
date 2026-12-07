@@ -171,7 +171,7 @@ export class UI {
     bindRange("set-master", "master");
     bindRange("set-ambience", "ambience");
     bindRange("set-effects", "effects");
-    const bindToggle = (id: string, key: "shake" | "captions" | "grain") => {
+    const bindToggle = (id: string, key: "shake" | "captions" | "grain" | "shader") => {
       const el = $(id) as HTMLInputElement;
       el.addEventListener("change", () => {
         this.audio.setSettings({ [key]: el.checked } as Partial<AudioSettings>);
@@ -182,6 +182,7 @@ export class UI {
     bindToggle("set-shake", "shake");
     bindToggle("set-captions", "captions");
     bindToggle("set-grain", "grain");
+    bindToggle("set-shader", "shader");
     for (const el of document.querySelectorAll<HTMLElement>("[data-test-sound]")) {
       el.addEventListener("click", () => {
         this.audio.preview(el.dataset.testSound ?? "glass");
@@ -296,12 +297,13 @@ export class UI {
     ($("set-shake") as HTMLInputElement).checked = s.shake;
     ($("set-captions") as HTMLInputElement).checked = s.captions;
     ($("set-grain") as HTMLInputElement).checked = s.grain;
+    ($("set-shader") as HTMLInputElement).checked = s.shader;
     this.hooks.onVisualSettings(s);
   }
 
   private updateAttribution() {
     const grain = document.querySelector<HTMLElement>(".grain");
-    if (grain) grain.classList.toggle("off", !this.settings.grain);
+    if (grain) grain.classList.toggle("off", !this.settings.grain || this.renderer.shaderActive);
   }
 
   // ------------------------------------------------------------------ screens

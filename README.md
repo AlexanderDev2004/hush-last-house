@@ -134,6 +134,11 @@ what you cannot see.
   effects, including the private recovery breath.
 - Canvas 2D locations, dynamic flashlight/room lighting, rain, dust, lightning,
   character animation, hiding-view slits, minimaps, and responsive HUD.
+- An opt-in WebGL2 GLSL post-process pass over the finished Canvas frame:
+  wet-lens rain distortion, cold edge aberration, lightning bloom, and fine
+  animated grain. It is capped at CSS resolution on high-DPI displays and is
+  off by default; enable **Atmospheric shader** in Settings. The existing CSS
+  grain remains as the fallback when WebGL2 is unavailable.
 
 ## Locations and clocks
 

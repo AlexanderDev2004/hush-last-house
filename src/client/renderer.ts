@@ -5,6 +5,7 @@ import type { DoorView, EventView, HiddenView, PlayerView, Snapshot, SoundMessag
 import type { MapDefinition, Phase, Role, Room } from "../shared/types.ts";
 import { paintWorld, drawCharacterPreview } from "./art.ts";
 import { drawCharacter, drawPlayer } from "./characters.ts";
+import { ShaderPass } from "./shader.ts";
 
 type RenderMode = "menu" | "lobby" | "game" | "results";
 
@@ -38,6 +39,8 @@ export class Renderer {
   local = { x: 1250, y: 1215, facing: -Math.PI / 2 };
   localMoving = false;
   localSprinting = false;
+  grain = true;
+  private post: ShaderPass;
   private dpr = 1;
   private w = 1;
   private h = 1;
@@ -63,9 +66,10 @@ export class Renderer {
   private eventSeen = new Map<string, number>();
   private fogOffset = 0;
 
-  constructor(canvas: HTMLCanvasElement) {
+  constructor(canvas: HTMLCanvasElement, postCanvas: HTMLCanvasElement) {
     this.canvas = canvas;
     this.ctx = canvas.getContext("2d", { alpha: false })!;
+    this.post = new ShaderPass(canvas, postCanvas);
     this.geometry = getMapGeometry(this.map);
     this.world = paintWorld(this.map);
     this.resize();
@@ -117,6 +121,7 @@ export class Renderer {
     this.lightCanvas.height = this.canvas.height;
     this.maskCanvas.width = this.canvas.width;
     this.maskCanvas.height = this.canvas.height;
+    this.post.resize();
   }
 
   setMode(mode: RenderMode) {
@@ -125,6 +130,18 @@ export class Renderer {
       this.targetRain = 0.55;
       this.targetWind = 0.45;
     }
+  }
+
+  setGrain(enabled: boolean) {
+    this.grain = enabled;
+  }
+
+  setShaderEnabled(enabled: boolean) {
+    this.post.setEnabled(enabled);
+  }
+
+  get shaderActive(): boolean {
+    return this.post.active;
   }
 
   setSnapshot(snap: Snapshot) {
@@ -214,10 +231,17 @@ export class Renderer {
   }
 
   render(now: number, dt: number) {
-    this.frame(now, Math.min(0.05, dt));
-    this.shake *= Math.pow(0.001, Math.min(0.05, dt));
-    this.flash *= Math.pow(0.04, Math.min(0.05, dt));
-    this.lightning *= Math.pow(0.35, Math.min(0.05, dt));
+    const frameDt = Math.min(0.05, dt);
+    this.frame(now, frameDt);
+    this.shake *= Math.pow(0.001, frameDt);
+    this.flash *= Math.pow(0.04, frameDt);
+    this.lightning *= Math.pow(0.35, frameDt);
+    this.post.render(now / 1000, {
+      rain: this.rainIntensity,
+      wind: this.windIntensity,
+      lightning: this.lightning,
+      grain: this.grain ? 1 : 0,
+    });
   }
 
   // ------------------------------------------------------------------ menu

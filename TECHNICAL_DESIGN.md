@@ -29,6 +29,30 @@ Browser ── WS /ws ──> session ──> GameRoom.handleMessage
                                       └─ 15 Hz snapshots, per player
 ```
 
+## Render loop and GLSL post-process
+
+The scene still renders into a Canvas 2D `#game` surface. A separate WebGL2
+canvas, `#post`, sits directly above it with `pointer-events: none`, so the HUD,
+screens, map, modals, and input remain DOM-driven and independent of the shader.
+`src/client/shader.ts` owns the pass:
+
+- A full-screen GLSL ES 3.00 program samples the finished game canvas as a
+  texture. It applies a small lens curve, wind-driven wet-glass noise and rain
+  refraction, radial red/blue edge separation, a restrained cold shadow grade,
+  a lightning-driven cold bloom, and animated grain.
+- Uniforms are `uScene`, `uResolution`, `uTime`, `uRain`, `uWind`, `uLightning`,
+  and `uGrain`. `Renderer.render` feeds the smoothed weather values and lightning
+  decay after drawing the 2D frame.
+- The post canvas redraws every frame and is capped at CSS resolution on
+  high-DPI displays, so its upload and fragment cost stay stable while the DOM
+  HUD remains native. If WebGL2 is unavailable or shader compilation fails,
+  `#post` is hidden and the scene continues on Canvas 2D.
+- The **Atmospheric shader** setting is opt-in and off by default; enabling it
+  shows the post pass, while leaving it off keeps the Canvas path and CSS grain.
+  The Film grain setting sets `uGrain` to 0/1 and hides the CSS grain layer while
+  the shader is active. With the shader off or unavailable, the CSS grain layer
+  remains the visual fallback.
+
 ## Report intake
 
 The Report a Bug form posts JSON to `/api/report`, on both the Vite middleware

@@ -7,10 +7,11 @@ export interface AudioSettings {
   shake: boolean;
   captions: boolean;
   grain: boolean;
+  shader: boolean;
 }
 
 const DEFAULT_SETTINGS: AudioSettings = {
-  master: 80, ambience: 75, effects: 90, shake: true, captions: true, grain: true,
+  master: 80, ambience: 75, effects: 90, shake: true, captions: true, grain: true, shader: false,
 };
 
 export type AmbientMode = "menu" | "prep" | "hunt" | "hide" | "dead";

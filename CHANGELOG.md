@@ -3,6 +3,22 @@
 All notable changes to HUSH are recorded here. This project is a local first
 playable unless a commit and remote are explicitly provided.
 
+## [1.8.0] — 2026-12-07
+
+### Added
+
+- A WebGL2 GLSL ES 3.00 post-process pass over the finished Canvas 2D scene:
+  wind-driven wet-glass rain refraction, a small lens curve, cold edge
+  chromatic aberration, lightning bloom, and animated grain.
+- The GLSL pass follows the shared rain, wind, and lightning values from the
+  renderer. The Film grain setting controls the shader's grain uniform.
+- Added an **Atmospheric shader** opt-in toggle, off by default. The post pass
+  is capped at CSS resolution on high-DPI displays.
+- Tuned the pass down to a barely visible atmospheric grade rather than a heavy
+  filter.
+- WebGL2 is optional: if the context is unavailable or compilation fails, the
+  post canvas is hidden and the existing CSS grain remains as the fallback.
+
 ## [1.7.0] — 2026-12-06
 
 ### Added

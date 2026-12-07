@@ -14,7 +14,8 @@ import { Renderer } from "./renderer.ts";
 import { UI, nearestSpotLabel } from "./ui.ts";
 
 const canvas = document.getElementById("game") as HTMLCanvasElement;
-const renderer = new Renderer(canvas);
+const postCanvas = document.getElementById("post") as HTMLCanvasElement;
+const renderer = new Renderer(canvas, postCanvas);
 const audio = new AudioEngine();
 const input = new InputManager();
 
@@ -192,7 +193,10 @@ ui = new UI(renderer, audio, {
   },
   onHiddenAction: requestHiddenAction,
   onVisualSettings: (settings) => {
-    document.querySelector<HTMLElement>(".grain")?.classList.toggle("off", !settings.grain);
+    renderer.setShaderEnabled(settings.shader);
+    renderer.setGrain(settings.grain);
+    document.querySelector<HTMLElement>(".grain")
+      ?.classList.toggle("off", !settings.grain || renderer.shaderActive);
   },
   onName: () => {},
 });

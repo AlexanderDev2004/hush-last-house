@@ -304,6 +304,33 @@ Run against the production server on port 4323 with a deliberately missing
 The test server was stopped afterward. Start `bun run dev` to preview the game
 on port 4321.
 
+### GLSL post-process check
+
+Run against the production server on port 4323 at 1440×900:
+
+- On a fresh session, **Atmospheric shader** was unchecked, `#post` was hidden,
+  `renderer.shaderActive` was false, and the CSS grain layer was visible.
+- Enabled **Atmospheric shader**: `#post` became a live WebGL2 context at
+  1440×900, the shader pass became active, `gl.getError()` returned 0, and the
+  CSS grain layer hid while the shader grain was active.
+- Turned **Atmospheric shader** back off: `#post` hid, `renderer.shaderActive`
+  became false, and the CSS grain layer returned.
+- Toggled Film grain off and on: `renderer.grain` changed to false/true while the
+  CSS fallback layer stayed hidden, so the shader uniform is following the
+  setting.
+- At `deviceScaleFactor: 2`, the game canvas measured 2880×1800 while `#post`
+  measured 1440×900, confirming the CSS-resolution cap for the post pass.
+- Compared the Canvas-only frame with the GLSL frame in the menu and practice
+  preparation. The shader adds only a barely visible cold grade, wet-lens
+  texture, edge aberration, and grain while leaving the HUD and screens readable.
+- Restarted Chrome with `--disable-webgl`: `#post` was hidden, the renderer
+  reported the shader inactive, and the CSS grain layer was visible again. No
+  page errors.
+- The current comparison captures are
+  `.amp/in/artifacts/116-shader-menu-barely.png` through
+  `119-shader-prep-raw-barely.png`. The opt-in default, Settings toggle, and
+  enabled-menu captures are `.amp/in/artifacts/120-*` through `122-*`.
+
 ## Performance and soak checks
 
 Not yet completed:
