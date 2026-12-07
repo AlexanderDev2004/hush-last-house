@@ -69,9 +69,10 @@ hide and search budgets (75–105s preparation, 210–300s hunt)
   displays, and enabled with **Atmospheric shader**; WebGL2-less browsers fall
   back to the CSS grain layer.
 - GitHub Actions CI runs typecheck, tests, and the production build. On `master`,
-  a delivery job packages a versioned `hush-v*.tar.gz` bundle and checksum.
-- The package version plus short commit SHA is injected at build time and shown
-  in the top-right corner across the menu and game HUD.
+  a delivery job packages a commit-stamped `hush-<hash>.tar.gz` bundle and
+  checksum.
+- The short commit SHA is injected at build time and shown in the top-right
+  corner across the menu and game HUD.
 - Reconnect with a token, including same-tab reload resume, host restoration,
   lobby seat retention, and stale-socket protection.
 - Responsive menu, lobby, HUD, pause, settings, how-to, results, and spectator
@@ -160,14 +161,13 @@ hide and search budgets (75–105s preparation, 210–300s hunt)
   errors. The opt-in pass is tuned to a barely visible atmospheric grade; menu
   and practice comparison captures are in `.amp/in/artifacts/116-*` through
   `119-*`, with the default/Settings states in `120-*` through `122-*`.
-- `bun run version:print` returned `v1.9.0+3617171`; a synthetic `GITHUB_SHA`
-  produced the expected commit-derived value. The production bundle contained
-  that version, and browser checks found it in the menu, game HUD, and 390×844
-  layout without overlapping the Pause control. Captures `123-*` through
-  `125-*`.
+- `bun run version:print` returned `aaa7ba7`; a synthetic `GITHUB_SHA` produced
+  `abcdef0`. The production bundle contained the short hash, and browser checks
+  found it in the menu, game HUD, and 390×844 layout without overlapping the
+  Pause control. Captures `126-*` through `128-*`.
 - `.github/workflows/ci-cd.yml` parsed with `verify` and `deliver` jobs. The
   workflow has not run locally; it needs a push to execute on GitHub. The local
-  release tarball command produced the expected versioned bundle contents.
+  release tarball command produced the expected commit-stamped bundle contents.
 - A lobby reload restored the same player id, code, and host seat. An
   intentional leave cleared the resume token, and a subsequent reload stayed on
   the menu. A practice survivor reload during preparation restored the same

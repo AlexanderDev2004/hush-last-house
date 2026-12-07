@@ -333,12 +333,12 @@ Run against the production server on port 4323 at 1440×900:
 
 ### CI/CD and build-version check
 
-- `bun run version:print` returned `v1.9.0+3617171` at the local HEAD. Running
-  the script with a synthetic `GITHUB_SHA` returned `v1.9.0+abcdef0`, confirming
-  the Actions path uses the workflow commit.
-- The production bundle contained the same value, and the browser rendered it as
-  `v1.9.0+3617171` in the menu, inside the game HUD, and at 390×844. The HUD
-  stamp did not overlap the Pause control.
+- `bun run version:print` returned `aaa7ba7` at the local HEAD. Running the
+  script with a synthetic `GITHUB_SHA` returned `abcdef0`, confirming the Actions
+  path uses the workflow commit.
+- The production bundle contained the same value, and the browser rendered the
+  short hash in the menu, inside the game HUD, and at 390×844. The HUD stamp did
+  not overlap the Pause control.
 - The release bundle was reproduced locally with the workflow's `tar` command:
   it contained `dist/client`, `src`, `scripts`, `public`, `package.json`,
   `bun.lock`, and `README.md`.

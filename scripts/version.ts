@@ -1,16 +1,6 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-
-function packageVersion(): string {
-  try {
-    const pkg = JSON.parse(readFileSync(resolve("package.json"), "utf8")) as { version?: string };
-    return pkg.version?.trim() || "0.0.0";
-  } catch {
-    return "0.0.0";
-  }
-}
 
 function shortCommit(): string {
   const ciSha = process.env.GITHUB_SHA?.trim();
@@ -26,9 +16,9 @@ function shortCommit(): string {
   }
 }
 
-/** Version stored in the client bundle and shown in-game. */
+/** Short commit hash stored in the client bundle and shown in-game. */
 export function getBuildVersion(): string {
-  return `v${packageVersion()}+${shortCommit()}`;
+  return shortCommit();
 }
 
 // Allows `bun scripts/version.ts` for the CD workflow without printing when
