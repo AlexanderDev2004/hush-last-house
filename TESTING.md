@@ -122,9 +122,17 @@ already caught furniture blocking doorways and unreachable rooms.
   rain.
 - Intervals stay positive and bounded across out-of-range rain values.
 
+### `tests/reports.test.ts` — 3 tests
+
+- A bug report builds a `[Bug]` title, Markdown body, and a validated,
+  prefix-safe attachment.
+- A feature request builds a `[Feature]` title and works without attachments.
+- Invalid types, empty subjects/details, and unsupported attachment extensions
+  are rejected.
+
 ### `tests/` total
 
-**46 tests across 12 files.**
+**49 tests across 13 files.**
 
 ## Manual browser checks
 
@@ -267,6 +275,31 @@ bun run start
 - `/favicon.svg` returned 200.
 - Creating a house over `/ws` succeeded.
 - No browser console or page errors were observed.
+
+### Report form check
+
+Run against the production server on port 4323 with a deliberately missing
+`GH_CLI_PATH` so a submit cannot create a real issue:
+
+- Opened **Report a Bug** from the main menu, filled subject/details, attached a
+  PNG, and submitted. The real `/api/report` route returned 503 and the form
+  displayed `GitHub CLI is not installed on the server.`; no temporary files were
+  left behind.
+- Restarted with a stub `GH_CLI_PATH` executable that records its arguments and
+  returns a GitHub issue URL. The real endpoint returned 201; the stub saw
+  `issue create --repo AlexanderDev2004/hush-last-house --title [Bug] ... --body-file
+  ... --attach ...`, and both the Markdown body and the 32,451-byte PNG existed
+  when it ran. The UI hid the form and showed **Thank you.** with **Send another
+  report**; the returned issue URL stayed out of the UI.
+- Intercepted `/api/report` with a 201 response as a second check of the browser
+  success state: the attachment arrived as a `data:image/png;base64,` payload.
+- At 390×844 the report panel stayed inside the viewport with no horizontal
+  overflow and the submit button remained visible. The current desktop modal,
+  success, and mobile screenshots are in `.amp/in/artifacts/95-*` through
+  `97-*`.
+- A live GitHub issue was not created during automated verification. The
+  installed `gh` 2.100.0 supports `issue create --attach`; the production host
+  still needs `gh` plus `GH_TOKEN`/`GITHUB_TOKEN` to use the feature.
 
 The test server was stopped afterward. Start `bun run dev` to preview the game
 on port 4321.

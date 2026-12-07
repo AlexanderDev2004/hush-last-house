@@ -29,6 +29,27 @@ Browser ── WS /ws ──> session ──> GameRoom.handleMessage
                                       └─ 15 Hz snapshots, per player
 ```
 
+## Report intake
+
+The Report a Bug form posts JSON to `/api/report`, on both the Vite middleware
+server and the production static server. `src/server/reports.ts` owns the whole
+path:
+
+1. Reject non-POST requests and enforce a 20-second per-IP cooldown.
+2. Read at most 30 MB of JSON and validate `kind`, subject (120 characters),
+   details (8,000 characters), and up to four image/video attachments. Each file
+   is at most 10 MB and all files together at most 20 MB.
+3. Convert base64 data URLs to a temporary directory, write a Markdown body file,
+   then run `gh issue create --repo <REPORT_REPO> --title <title> --body-file
+   <body> --attach <file>...`. `GH_CLI_PATH` can point at a non-PATH `gh`.
+4. Parse the issue URL from stdout, remove the temporary directory, and return
+   `201 { ok: true, url }`. Missing or unauthenticated `gh` returns a configuration
+   error instead of exposing GitHub credentials to the browser.
+
+The default repository is `AlexanderDev2004/hush-last-house`. `GH_TOKEN` or
+`GITHUB_TOKEN` is inherited by `gh`; a production host can use either that or an
+authenticated CLI session. The endpoint never accepts a token from the client.
+
 Shared constants live in `src/shared/protocol.ts`:
 
 - Tick: 30 Hz.

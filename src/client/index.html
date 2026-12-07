@@ -132,6 +132,8 @@
               <span>·</span>
               <button id="btn-settings" class="text-btn">Settings</button>
               <span>·</span>
+              <button id="btn-report" class="text-btn">Report a Bug</button>
+              <span>·</span>
               <span>Best with headphones</span>
             </div>
           </div>
@@ -202,6 +204,7 @@
                 <button id="btn-add-bot" class="btn small">Add Bot</button>
                 <button id="btn-remove-bot" class="btn small">Remove Bot</button>
                 <button id="btn-lobby-leave" class="text-btn">Leave House</button>
+                <button id="btn-lobby-report" class="text-btn">Report a Bug</button>
               </div>
               <p class="lobby-note">The Killer is chosen at random when the match begins.</p>
             </div>
@@ -347,6 +350,46 @@
         </div>
       </div>
 
+      <div id="modal-report" class="modal is-hidden" role="dialog" aria-modal="true">
+        <div class="panel modal-panel report-panel">
+          <button class="close-x" data-close="modal-report" aria-label="Close">×</button>
+          <p class="eyebrow">REPORT A BUG</p>
+          <h2>Tell us what broke.</h2>
+          <p class="panel-lede">Send a bug or a request. It becomes a GitHub issue; screenshots and clips help us see the problem.</p>
+          <form id="report-form" class="report-form">
+            <label class="field">
+              <span>TYPE</span>
+              <select id="report-kind">
+                <option value="bug">Bug</option>
+                <option value="feature">Feature request</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>SUBJECT</span>
+              <input id="report-title" maxlength="120" required placeholder="The foyer door will not open" />
+            </label>
+            <label class="field">
+              <span>DETAILS</span>
+              <textarea id="report-description" maxlength="8000" rows="5" required placeholder="What happened? What did you expect instead?"></textarea>
+            </label>
+            <label class="field">
+              <span>ATTACHMENTS</span>
+              <input id="report-files" type="file" multiple accept=".png,.jpg,.jpeg,.gif,.webp,.svg,.mp4,.mov,.webm" />
+            </label>
+            <p class="report-hint">Up to 4 images or clips, 10 MB each.</p>
+            <p id="report-error" class="form-error" role="alert"></p>
+            <button id="btn-report-submit" class="btn primary" type="submit">
+              <strong>Send report</strong>
+            </button>
+          </form>
+          <div id="report-success" class="report-success is-hidden">
+            <p class="eyebrow">REPORT SENT</p>
+            <h3>Thank you.</h3>
+            <button id="btn-report-another" class="text-btn" type="button">Send another report</button>
+          </div>
+        </div>
+      </div>
+
       <div id="modal-pause" class="modal is-hidden" role="dialog" aria-modal="true">
         <div class="panel modal-panel">
           <p class="eyebrow">THE HOUSE WAITS</p>
@@ -356,6 +399,7 @@
             <button id="btn-resume" class="btn primary">Return</button>
             <button id="btn-pause-how" class="btn">How to Play</button>
             <button id="btn-pause-settings" class="btn">Settings</button>
+            <button id="btn-pause-report" class="btn">Report a Bug</button>
             <button id="btn-pause-leave" class="text-btn">Leave House</button>
           </div>
         </div>

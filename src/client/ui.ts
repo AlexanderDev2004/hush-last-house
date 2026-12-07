@@ -95,6 +95,14 @@ export class UI {
     });
     $("btn-how").addEventListener("click", () => this.openModal("modal-how"));
     $("btn-settings").addEventListener("click", () => this.openModal("modal-settings"));
+    $("btn-report").addEventListener("click", () => this.openReport());
+    $("btn-lobby-report").addEventListener("click", () => this.openReport());
+    $("btn-pause-report").addEventListener("click", () => this.openReport());
+    $("report-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      void this.submitReport();
+    });
+    $("btn-report-another").addEventListener("click", () => this.resetReportForm(true));
     const practiceMap = () => ($("practice-map") as HTMLSelectElement)?.value ?? "residence";
     $("practice-survivor").addEventListener("click", () => this.hooks.onPractice("survivor", practiceMap()));
     $("practice-killer").addEventListener("click", () => this.hooks.onPractice("killer", practiceMap()));
@@ -193,6 +201,91 @@ export class UI {
     this.closeModal("modal-join");
     this.audio.ensure();
     this.hooks.onJoin(code);
+  }
+
+  private openReport() {
+    this.openModal("modal-report");
+    this.resetReportForm(false);
+    window.setTimeout(() => ($("report-title") as HTMLInputElement).focus(), 40);
+  }
+
+  private resetReportForm(focus = false) {
+    const form = $("report-form") as HTMLFormElement;
+    form.reset();
+    form.classList.remove("is-hidden");
+    $("report-success").classList.add("is-hidden");
+    $("report-error").textContent = "";
+    if (focus) window.setTimeout(() => ($("report-title") as HTMLInputElement).focus(), 40);
+  }
+
+  private readReportFile(file: File): Promise<{ name: string; type: string; data: string }> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve({
+        name: file.name,
+        type: file.type || "application/octet-stream",
+        data: String(reader.result),
+      });
+      reader.onerror = () => reject(new Error(`Could not read ${file.name}.`));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  private async submitReport() {
+    const title = ($("report-title") as HTMLInputElement).value.trim();
+    const description = ($("report-description") as HTMLTextAreaElement).value.trim();
+    const kind = ($("report-kind") as HTMLSelectElement).value === "feature" ? "feature" : "bug";
+    const files = Array.from(($("report-files") as HTMLInputElement).files ?? []);
+    const error = $("report-error");
+    const submit = $("btn-report-submit") as HTMLButtonElement;
+    const label = submit.querySelector("strong");
+
+    if (!title) {
+      error.textContent = "Give the report a subject.";
+      ($("report-title") as HTMLInputElement).focus();
+      return;
+    }
+    if (!description) {
+      error.textContent = "Describe what happened.";
+      ($("report-description") as HTMLTextAreaElement).focus();
+      return;
+    }
+    if (files.length > 4) {
+      error.textContent = "Attach at most 4 files.";
+      return;
+    }
+    if (files.some((file) => file.size > 10 * 1024 * 1024)) {
+      error.textContent = "Each attachment must be 10 MB or smaller.";
+      return;
+    }
+
+    error.textContent = "";
+    submit.disabled = true;
+    const oldLabel = label?.textContent ?? "Send report";
+    if (label) label.textContent = "Sending…";
+    try {
+      const attachments = await Promise.all(files.map((file) => this.readReportFile(file)));
+      const response = await fetch("/api/report", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kind, title, description, attachments }),
+      });
+      const data = await response.json() as {
+        ok?: boolean; url?: string; error?: string; warning?: string;
+      };
+      if (!response.ok || !data.ok || !data.url) {
+        throw new Error(data.error || "The report could not be sent.");
+      }
+      ($("report-form") as HTMLFormElement).classList.add("is-hidden");
+      $("report-success").classList.remove("is-hidden");
+      if (data.warning) this.toast(data.warning, "warning");
+      else this.toast("Report sent to GitHub.", "good");
+    } catch (err) {
+      error.textContent = err instanceof Error ? err.message : "The report could not be sent.";
+    } finally {
+      submit.disabled = false;
+      if (label) label.textContent = oldLabel;
+    }
   }
 
   private restoreSettings() {

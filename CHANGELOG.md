@@ -3,6 +3,23 @@
 All notable changes to HUSH are recorded here. This project is a local first
 playable unless a commit and remote are explicitly provided.
 
+## [1.7.0] — 2026-12-06
+
+### Added
+
+- **Report a Bug** in the main menu, lobby, and pause menu. Players can send a
+  bug report or feature request with a subject, details, and up to four
+  screenshots or clips; the server creates a GitHub issue. The success state
+  shows only a confirmation and **Send another report**, with no issue URL in
+  the UI.
+- `POST /api/report` validates report types, text limits, file extensions, and a
+  20 MB total attachment cap, then invokes `gh issue create --attach` with
+  temporary files. GitHub credentials stay server-side.
+- `GH_CLI_PATH` and `REPORT_REPO` environment overrides. The server reports a
+  clear configuration error when `gh` is unavailable or unauthenticated.
+- Report payload tests and browser checks for the validation, error, and
+  stub-CLI success paths.
+
 ## [1.6.0] — 2026-12-05
 
 ### Changed

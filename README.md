@@ -33,6 +33,25 @@ bun run start
 `bun run start` serves `dist/client` and the WebSocket endpoint from the same
 process.
 
+## Report a Bug
+
+The menu, lobby, and pause menu all open a report form. A submission becomes a
+GitHub issue in `AlexanderDev2004/hush-last-house` and can include up to four
+images or clips, up to 10 MB each.
+
+The server needs the [GitHub CLI](https://cli.github.com/) (`gh` 2.99 or newer)
+to create the issue. Authenticate it with `gh auth login` or give the server a
+`GH_TOKEN`/`GITHUB_TOKEN` with `repo` scope. Optional environment overrides:
+
+| Variable | Meaning |
+|---|---|
+| `GH_CLI_PATH` | Path to `gh` when it is not on the server's `PATH` |
+| `REPORT_REPO` | Target repository, default `AlexanderDev2004/hush-last-house` |
+
+GitHub has no public REST endpoint for issue attachments, so the server uses
+`gh issue create --attach`. Credentials stay on the server; the browser never
+receives a token. Reports are rate-limited to one per IP every 20 seconds.
+
 ## The game
 
 - **Preparation (75–105s):** survivors explore the location, open doors, use
@@ -79,6 +98,9 @@ what you cannot see.
   (including same-tab reload resume).
 - Server-side collision, door state, hiding commitment, search timing,
   eliminations, timers, results, and win conditions.
+- In-game bug and feature reporting from the menu, lobby, or pause menu. The
+  server validates the report, saves temporary attachments, and creates a
+  GitHub issue through `gh issue create --attach`.
 - Role-based information isolation: no killer coordinates for survivors after
   hiding; no survivor coordinates or player list for the killer during the hunt.
   Sound messages carry a room, gain, pan, muffle, and a quantised bearing, not a

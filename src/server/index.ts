@@ -7,6 +7,7 @@ import { PROTOCOL_VERSION, TICK_HZ } from "../shared/protocol.ts";
 import type { Role } from "../shared/types.ts";
 import { randomMapId } from "../shared/maps.ts";
 import { GameRoom } from "./room.ts";
+import { handleReportRequest } from "./reports.ts";
 
 const PORT = Number(process.env.PORT ?? 4321);
 const PROD = process.argv.includes("--prod") || process.env.NODE_ENV === "production";
@@ -204,6 +205,11 @@ if (!PROD) {
     logLevel: "warn",
   });
   httpServer.on("request", (req, res) => {
+    const url = new URL(req.url ?? "/", "http://x");
+    if (url.pathname === "/api/report") {
+      void handleReportRequest(req, res);
+      return;
+    }
     vite!.middlewares(req, res, () => {
       res.statusCode = 404;
       res.end("Not found");
@@ -224,6 +230,10 @@ if (!PROD) {
   };
   httpServer.on("request", (req, res) => {
     const url = new URL(req.url ?? "/", "http://x");
+    if (url.pathname === "/api/report") {
+      void handleReportRequest(req, res);
+      return;
+    }
     let path = normalize(decodeURIComponent(url.pathname)).replace(/^(\.\.[/\\])+/, "");
     if (path === "/" || path === "\\") path = "/index.html";
     let file = join(dist, path);

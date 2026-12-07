@@ -1,7 +1,9 @@
 # PROJECT STATUS
 
-**Last updated:** 2026-12-05  
-**State:** Multi-map first playable with hiding decoys, killer checks, search variants, and breath recovery; local checks passing; pushed to github.com/AlexanderDev2004/hush-last-house  
+**Last updated:** 2026-12-06
+
+**State:** Multi-map first playable with hiding decoys, killer checks, search variants, breath recovery, and an in-game GitHub report form; local checks passing; the report changes are not yet committed
+
 **Maps:** The Last House (27 rooms, 32 spots, 11 entrances), Briarwood School
 (23 rooms, 45 spots, 10 entrances), Meridian Offices (13/25/9), Halcyon Retail
 (13/25/8), St. Orla Clinic (17/33/9), The Calder Hotel (19/37/10)  
@@ -34,6 +36,10 @@ hide and search budgets (75–105s preparation, 210–300s hunt)
 - Host controls, explicit **Ready / Not Ready** status, random Killer
   assignment, bots, ten named survivor palettes, and eight procedural
   accessories.
+- In-game **Report a Bug** from the main menu, lobby, or pause menu. Bug reports
+  and feature requests become GitHub issues through a server-side
+  `gh issue create --attach` call; up to four screenshots or clips can accompany
+  a report, with no token exposed to the browser.
 - Practice as survivor (bot killer and three bot survivors) and as killer
   (four bot survivors).
 - Preparation, hiding, commitment, automatic hiding at timeout, killer entry
@@ -65,11 +71,11 @@ hide and search budgets (75–105s preparation, 210–300s hunt)
 ## Verified
 
 - `bun run typecheck`: passing.
-- `bun run test`: 46 tests passing across 12 files, including all-map
+- `bun run test`: 49 tests passing across 13 files, including all-map
   id/reference, reachability, spawn, entry, hiding-approach, map clock,
   map-specific search, hiding-place decoy, killer quick-check, search-variant,
-  breath-recovery, private recovery-cue, door/spot threshold, and cosmetic
-  catalog contracts.
+  breath-recovery, private recovery-cue, door/spot threshold, cosmetic catalog,
+  and report payload contracts.
 - `bun run build`: passing; client emitted to `dist/client`.
 - Browser practice flows for survivor and killer on the original map; no page or
   console errors in those runs.
@@ -130,6 +136,11 @@ hide and search budgets (75–105s preparation, 210–300s hunt)
   rain gain followed them with no console errors.
 - Production build served `/`, the hashed JS asset, `/favicon.svg`, and `/ws`;
   creating a house on the production port succeeded.
+- Browser verified the report form at desktop and 390×844: attachment preview,
+  validation, error state with a missing `GH_CLI_PATH`, and a successful real
+  endpoint run against a stub CLI that recorded the issue-create arguments,
+  temporary body, and attachment. The UI showed only the success confirmation;
+  no layout overflow or page errors were observed.
 - A lobby reload restored the same player id, code, and host seat. An
   intentional leave cleared the resume token, and a subsequent reload stayed on
   the menu. A practice survivor reload during preparation restored the same
@@ -139,6 +150,9 @@ hide and search budgets (75–105s preparation, 210–300s hunt)
 
 - A real human-to-human social match; the automated two-client result path is
   now covered.
+- Live GitHub issue creation through `gh` with a real attachment; the server
+  error path and the browser success state were tested without creating an
+  external issue.
 - Audio in a real browser with output; headless screenshots cannot confirm
   loudness or mix.
 - Long soak or load testing beyond the bot match and short manual sessions.
@@ -153,6 +167,9 @@ hide and search budgets (75–105s preparation, 210–300s hunt)
 - Desktop keyboard and mouse only; no touch controls.
 - No account system, persistence, ranks, or moderation tooling.
 - No formal WCAG audit, reduced-motion mode, or remappable controls.
+- The report form needs `gh` 2.99+ and `GH_TOKEN`/`GITHUB_TOKEN` (or an
+  authenticated CLI session) on the server. Without it, the form reports a
+  configuration error instead of creating an issue.
 - The server must be deployed behind TLS for a public `wss://` deployment; TLS is
   not terminated inside the Node process.
 
